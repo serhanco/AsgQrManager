@@ -30,7 +30,16 @@ jobs:
           coverage: none
 
       - name: Araçlar (QR çözücü, MySQL istemcisi)
-        run: sudo apt-get update -q && sudo apt-get install -y -q zbar-tools mysql-client
+        # Runner imajında MySQL hazır geliyor; mysql-client'ı apt ile kurmak sunucu paketini
+        # güncellemeye çalışıp dpkg hatası veriyor. İstemci zaten varsa yalnızca zbar kurulur.
+        run: |
+          sudo apt-get update -q
+          if command -v mysql >/dev/null; then
+            sudo apt-get install -y -q --no-install-recommends zbar-tools
+          else
+            sudo apt-get install -y -q --no-install-recommends zbar-tools mysql-client
+          fi
+          mysql --version
 
       - name: Test yapılandırması
         run: |
